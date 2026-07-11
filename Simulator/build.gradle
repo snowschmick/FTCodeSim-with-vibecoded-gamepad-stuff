@@ -11,7 +11,7 @@ apply from: '../build.dependencies.gradle'
 
 android {
     // Keep SDK levels in sync with other library modules
-    compileSdkVersion 30
+    compileSdkVersion 35
 
     defaultConfig {
         minSdkVersion 24

@@ -27,4 +27,7 @@ jar {
     manifest {
         attributes 'Main-Class': 'org.jjophoven.driverstation.DriverStationWindow'
     }
+    from {
+        configurations.runtimeClasspath.collect { zipTree(it) }
+    }
 }

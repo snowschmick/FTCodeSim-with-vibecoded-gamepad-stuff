@@ -45,13 +45,30 @@ public class OpModeRegister {
     }
 
     public OpMode getOpMode(OpModePacket packet) {
+        System.out.println("Looking for: " + packet.type + " | " + packet.name + " | " + packet.group);
+
         for (OpMode opMode : getOpModes()) {
-            if (toPacket(opMode).equals(packet)) {
+            OpModePacket registered = toPacket(opMode);
+
+            System.out.println("Registered: " + registered.type + " | " + registered.name + " | " + registered.group);
+            System.out.println("Equal? " + registered.equals(packet));
+
+            if (registered.equals(packet)) {
                 return opMode;
             }
         }
         throw new RuntimeException("could not find opmode");
     }
+
+//    public OpMode getOpMode(OpModePacket packet) {
+//
+//        for (OpMode opMode : getOpModes()) {
+//            if (toPacket(opMode).equals(packet)) {
+//                return opMode;
+//            }
+//        }
+//        throw new RuntimeException("could not find opmode");
+//    }
 
     public void writeOpmodes(DataOutputStream output) throws IOException {
         List<OpModePacket> opModes = new ArrayList<>();

@@ -324,7 +324,15 @@ public class DriverStationWindow extends JFrame {
                     if (opModeCombo != null && opModeCombo.getItemCount() > 0) {
                         OpModePacket sel = (OpModePacket) opModeCombo.getSelectedItem();
                         if (sel != null) {
+                            System.out.println("SENDING NAME: " + sel.name);
+                            System.out.println("SENDING GROUP: " + sel.group);
+                            System.out.println("SENDING TYPE: " + sel.type);
+                            System.out.println("ABOUT TO SEND OPMODE:");
                             opModeLabel.setText(sel.toString());
+//                            System.out.println("SENDING NAME: " + sel.name);
+//                            System.out.println("SENDING GROUP: " + sel.group);
+//                            System.out.println("SENDING TYPE: " + sel.type);
+//                            System.out.println("ABOUT TO SEND OPMODE:");
                             connection.send(sel);
                         }
                     } else {
@@ -414,22 +422,49 @@ public class DriverStationWindow extends JFrame {
     }
 
     private void pollGamepad() {
+
         Thread gPadThread = new Thread(
             () -> {
-                ControllerManager gPadManager = new ControllerManager();
-                gPadManager.initSDLGamepad();
-
-                while (this.state == OpModeState.RUNNING || this.state == OpModeState.INITIALIZING) {
-                    gPadManager.update();
-
-                    ControllerState gPad1 = gPadManager.getState(0);
-                    ControllerState gPad2 = gPadManager.getState(1);
-
-
-                    connection.send(new ControllerPacket((byte) 0, gPad1));
-                    connection.send(new ControllerPacket((byte) 1, gPad2));
+                while (connection == null) {
+                    try {
+                        Thread.sleep(1000);
+                    } catch (InterruptedException e) {
+                        e.printStackTrace();
+                    }
                 }
-                gPadManager.quitSDLGamepad();
+                ControllerManager gPadManager = new ControllerManager();
+// more chatgpt testing
+//                System.out.println(System.getProperty("os.arch"));
+//                System.out.println(System.getProperty("os.name"));
+
+                gPadManager.initSDLGamepad();
+// even more chatgpt
+//                System.out.println("Controllers: " + gPadManager.getNumControllers());
+//                System.out.println("State before loop: " + this.state);
+                System.out.println("Connection: " + connection);
+
+                while (true) {
+                    try {
+                        //System.out.println("Looping");
+
+//                while (this.state == OpModeState.RUNNING || this.state == OpModeState.INITIALIZING) {
+                        gPadManager.update();
+
+                        ControllerState gPad1 = gPadManager.getState(0);
+                        //ControllerState gPad2 = gPadManager.getState(1);
+// testing if it reads gamepad stuff
+                        //System.out.println("LX: " + gPad1.leftStickX + " LY: " + gPad1.leftStickY);
+
+
+                        //System.out.println("Connection object: " + connection);
+                        connection.send(new ControllerPacket((byte) 0, gPad1));
+                        //connection.send(new ControllerPacket((byte) 1, gPad2));
+                        Thread.sleep(20);
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                    }
+                }
+                //gPadManager.quitSDLGamepad();
             }
         );
         gPadThread.start();

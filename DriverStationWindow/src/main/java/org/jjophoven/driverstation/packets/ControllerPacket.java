@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.nio.BufferOverflowException;
 import java.nio.ByteBuffer;
 
+
 public class ControllerPacket implements Packet {
     public final byte[] state;
     public final byte gPadID;
@@ -14,16 +15,18 @@ public class ControllerPacket implements Packet {
     public ControllerPacket(byte gPadID, ControllerState state) {
         ByteBuffer buffer = ByteBuffer.allocate(65);
         this.gPadID = gPadID;
+
+
         try {
             int buttons = 0;
 
-            buffer.put((byte) 2);
-            buffer.putShort((short) 60);
-            buffer.putShort((short) 0);
+//                buffer.put((byte) 2);
+//                buffer.putShort((short) 60);
+//                buffer.putShort((short) 0);
 
-            buffer.put((byte) 5);
-            buffer.putInt(0);
-            buffer.putLong(System.currentTimeMillis());
+                buffer.put((byte) 5);
+                buffer.putInt(gPadID);
+                buffer.putLong(System.currentTimeMillis());
 
             buffer.putFloat(state.leftStickX);
             buffer.putFloat(state.rightStickY);
@@ -48,7 +51,7 @@ public class ControllerPacket implements Packet {
             buttons = (buttons << 1) + (state.lb ? 1 : 0);
             buttons = (buttons << 1) + (state.rb ? 1 : 0);
             buffer.putInt(buttons);
-            buffer.put(gPadID);
+//            buffer.put(gPadID);
             buffer.put((byte) 0);
             buffer.put((byte) 0);
             buffer.putFloat(0.0f);
@@ -69,6 +72,7 @@ public class ControllerPacket implements Packet {
     @Override
 
     public void write(DataOutputStream out) throws IOException {
+        System.out.println("Controller packet size: " + state.length);
         out.write(gPadID);
         for (byte b : state) {
             out.write(b);

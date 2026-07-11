@@ -212,7 +212,9 @@ public class DriverStationSimulator {
     }
 
     public Gamepads updateDSInput() {
-        if (!driverStationWindow.isAlive()) {
+        //more chatgpt test stuff
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !driverStationWindow.isAlive()) {
+        //if (!driverStationWindow.isAlive()) {
             close();
             return null;
         }
@@ -237,12 +239,15 @@ public class DriverStationSimulator {
 
                         break;
                     case Packet.CONTROLLER:
+                        System.out.println("Received CONTROLLER packet");
                         ByteArrayOutputStream gPadData = new ByteArrayOutputStream();
                         gamepads = new Gamepads();
                         if (in.readByte() == 0) {
                             for (int i = 0; i < 65; i++) {
                                 gPadData.write(in.readByte());
                             }
+                            System.out.println("Finished reading gamepad 1");
+
                             gamepads.gamepad1 = gPadData.toByteArray();
                             if (gamepads.gamepad2 == null) {
                                 gamepads.gamepad2 = new Gamepad().toByteArray();
@@ -251,6 +256,8 @@ public class DriverStationSimulator {
                             for (int i = 0; i < 65; i++) {
                                 gPadData.write(in.readByte());
                             }
+                            System.out.println("Finished reading gamepad 2");
+
                             gamepads.gamepad2 = gPadData.toByteArray();
                             if (gamepads.gamepad1 == null) {
                                 gamepads.gamepad1 = new Gamepad().toByteArray();
@@ -332,14 +339,39 @@ public class DriverStationSimulator {
         }
 
         String javaExe = findJavaExecutable();
-        Process process = new ProcessBuilder(
-                javaExe,
-                "-jar",
-                driverStationJar.getAbsolutePath()
-        )
-                .directory(projectRoot)
-                .redirectErrorStream(true)
-                .start();
+        // chatgpt testing because im currently on mac
+        System.out.println("Launching Java: " + javaExe);
+        Process process;
+
+        if (System.getProperty("os.name").toLowerCase().contains("mac")) {
+            process = new ProcessBuilder(
+                    "arch",
+                    "-x86_64",
+                    javaExe,
+                    "-jar",
+                    driverStationJar.getAbsolutePath()
+            )
+                    .directory(projectRoot)
+                    .redirectErrorStream(true)
+                    .start();
+        } else {
+            process = new ProcessBuilder(
+                    javaExe,
+                    "-jar",
+                    driverStationJar.getAbsolutePath()
+            )
+                    .directory(projectRoot)
+                    .redirectErrorStream(true)
+                    .start();
+        }
+//        Process process = new ProcessBuilder(
+//                javaExe,
+//                "-jar",
+//                driverStationJar.getAbsolutePath()
+//        )
+//                .directory(projectRoot)
+//                .redirectErrorStream(true)
+//                .start();
 
         new Thread(() -> {
             try (BufferedReader reader = new BufferedReader(
@@ -408,7 +440,9 @@ public class DriverStationSimulator {
             }
         }
         // Fall back to 'java' in PATH
-        return isWindows() ? "java.exe" : "java";
+        //return isWindows() ? "java.exe" : "java";
+        //more chatgpt vibes
+        return isWindows() ? "java.exe" : "/Library/Java/JavaVirtualMachines/microsoft-21.jdk/Contents/Home/bin/java";
     }
 
     private static File findProjectRoot() throws IOException {
